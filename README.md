@@ -106,7 +106,13 @@ Supported platforms
 `jdbc_fdw` was developed on Linux, and should run on any
 reasonably POSIX-compliant system.
 
-`jdbc_fdw` is designed to be compatible with PostgreSQL 13 ~ 17.
+`jdbc_fdw` is designed to be compatible with PostgreSQL 13 ~ 19. Versioned
+regression fixtures cover PostgreSQL 13 ~ 17 with PostgreSQL, MySQL and GridDB
+remotes, and PostgreSQL 18.7 and 19.0 with a PostgreSQL remote. PostgreSQL 18
+and 19 releases with a different version number can select those respective
+fixtures using `REGRESS_PREFIX`. The PostgreSQL 18 and 19 expected outputs
+were generated with JIT disabled (`PGOPTIONS="-c jit=off"`). They record the
+existing error for remote estimates in the view-owner tests.
 Java 5 or later is required (Confirmed version is Java OpenJDK 1.8.0).
 
 Installation
@@ -142,6 +148,24 @@ make
 make install
 ```
 You may have to change to root/installation privileges before executing 'make install'
+
+### PostgreSQL 18 and 19 regression tests
+
+Configure the PostgreSQL JDBC connection in
+[`sql/configs/postgresql_parameters.conf`](sql/configs/postgresql_parameters.conf)
+and initialize the remote database with the SQL files in [`init/`](init/).
+The expected outputs use a UTF-8 database with C locale, `TZ=PST8PDT` for
+the server process, and the same PostgreSQL major version for both databases.
+After installing the extension and starting the local and remote servers, run:
+
+```sh
+PGOPTIONS="-c jit=off" make USE_PGXS=1 installcheck
+```
+
+The aggregate suite includes a correlated foreign scan that can take several
+minutes. Its `EXPLAIN` output includes a view's OID, which can vary between
+clusters and cause an output mismatch. MySQL and GridDB fixtures are not yet
+available for these versions.
 
 Usage
 -----
